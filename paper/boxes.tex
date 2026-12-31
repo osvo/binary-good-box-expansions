@@ -1,0 +1,871 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=-1\fi
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsthm,mathtools,newtxtext,newtxmath,microtype}
+\usepackage[top=24mm,bottom=25mm,left=27mm,right=27mm,headheight=15pt,footskip=12mm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fancyhdr}
+\definecolor{ink}{HTML}{163451}
+\definecolor{teal}{HTML}{00655D}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Bounded additive gain in binary good-box expansions},
+ pdfauthor={Juan Camilo Osorio-Oviedo}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Binary good-box expansions}}
+\fancyhead[R]{\small\color{ink}J.\,C. Osorio-Oviedo}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{1.4em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\sect}[1]{\section[#1]{\color{ink}#1}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\refpaper}{\href{https://hexagonmath.org/pdf/2612.04819v3}{Tomar, version 3}}
+\newcommand{\davis}[2]{\href{https://github.com/1337isnot1337/solved-conjectures/blob/3b89b5afbe4fcb9efadc402045f52a2634e04b31/research/erdos-609-short-odd-cycles/#1.md}{#2}}
+\numberwithin{equation}{section}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\color{teal}\small\textsc{Research article \enspace / \enspace Combinatorics}}\par
+\vspace{10pt}
+{\LARGE\bfseries\color{ink}Bounded additive gain in binary good-box expansions\par}
+\vspace{9pt}
+{\large Juan Camilo Osorio-Oviedo\par}
+\vspace{3pt}
+{\small December 2026 \quad$\cdot$\quad AI assistance disclosed at the end\par}
+\end{center}
+
+
+\begin{abstract}
+Can replacing a single path by a fixed number of paths in a good-box construction
+increase the shortest half-length by an unbounded amount? We show that the answer
+is negative. With $k$ outputs and input half-length $m$, some output has half-length
+at most $m+C_k$, even if rows in nonconsecutive layers may coincide. This answers
+Question~5 in Section~10 of Tomar's paper and strengthens Davis's general
+$O_k(\sqrt m)$ bound for the gain. We use moving parity tests on pairs of layers.
+When all proper restrictions of a test give constant answers, every change is governed
+by the same coordinate. An induction bounds the number of changes needed to cross
+the box. We also show that a strict gain forces the second shortest half-length
+to be at most $2m+O_k(1)$, and prove a related sharp leading term for
+monochromatic odd cycles on a cycle of cliques. The first bound for
+equal-sized layers is also proved in Lean~4.
+\end{abstract}
+
+\sect{The question}
+
+Write $[n]=\{1,\ldots,n\}$ and $B(a_1,\ldots,a_k)=\prod_{i=1}^k[2a_i]$.
+A point lies on the boundary if some coordinate $i$ equals $1$ or $2a_i$.
+Two points are related if they coincide or if their labels differ by exactly
+one in at least one coordinate. In Zhu's terminology \cite{zhu}, a box is
+\emph{good} if its boundary contains $2^k$ pairwise related points.
+In particular a good box with all $a_i\ge n$ yields a colouring of
+$K_{2^k+1}$ with $k$ colours and no monochromatic odd cycle shorter than
+$2n+1$. Add the zero vector, consider coordinate $i$ modulo $2a_i+1$, and
+give each edge a colour in which its two labels are cyclic neighbours.
+An odd closed walk in the corresponding cycle has length at least $2a_i+1$.
+
+One way to build such boxes replaces a single coordinate by $k$ new ones.
+For positive integers $m,k,a_i$, consider a list of $2m$ layers of
+rows in $B(a_1,\ldots,a_k)$. Assume
+\begin{enumerate}
+\item every row of layers $1$ and $2m$ lies on the boundary,
+\item each pair of consecutive layers has a total of $2^k$ rows and
+every two distinct row indices in their union have labels differing by one
+in some coordinate.
+\end{enumerate}
+Call this a \emph{strip}. When each layer has $2^{k-1}$ rows and the map from
+row indices to points is injective, this is precisely an $(m;a_1,\ldots,a_k)$-expansion in
+\cite[Definition~2.1]{tomar}. The relation on the input path includes equality,
+so pairs in a single layer are required. We may dispense with injectivity
+between nonconsecutive layers and use the more general size convention of
+Seijo \cite{seijo}.
+
+\begin{theorem}\label{thm:main}
+For every positive integer $k$ there exists $C_k$ such that every such strip
+satisfies
+\[
+                    \min_{1\le i\le k} a_i\le m+C_k .
+\]
+One can take $C_k=\exp(O(k\log(k+1)))$.
+\end{theorem}
+
+This answers the question raised by Davis \cite{four} and stated in
+\cite[Section~10, Question~5]{tomar}. Davis \cite{davis} proved a bound
+$m+O_k(\sqrt m)$ for equally sized layers.
+Seijo \cite[Theorem~2(a)]{seijo} gave a trade-off involving the two shortest
+sides. In particular he obtained bounded gain when the second side exceeds
+$m$ by a fixed positive proportion of $m$. Tomar proved the additive bound
+$m+2^{k-1}$ when the parity of the sum of the labels depends only on the layer
+\cite[Theorem~7.2]{tomar}. Our bound holds for arbitrary parity patterns.
+No separation between the two shortest sides is required. We do not seek
+the least $C_k$.
+
+For perspective, Zhu's map sends layer $s$ to
+$(s,2s)$ and $(s+2,2s-1)$, giving half-lengths $m+1,2m$
+\cite[Proposition~2.6]{zhu}. Davis constructs four outputs with shortest
+half-length $m+4$ for every odd $m\ge9$ \cite{four}.
+For two outputs, the sharp bounds $m+1$ and $2m$ under strict gain are
+attributed to Mergen in \cite[Section~0]{seijo}. The theorem limits a family of constructions for the short odd cycle problem
+of Erd\H{o}s and Graham \cite{eg}. It leaves open the growth order for general
+edge colourings, and also the minimum dimension of unrestricted good boxes.
+
+\sect{Moving parity tests}
+
+A \emph{window} at time $t$ consists of layers $t,t+1$. We need only $1\le t\le m$,
+reading from either end as appropriate. The parity words of the $2^k$ rows in
+a window are distinct by the pair condition, hence give all of $\{0,1\}^k$.
+Write $x(t,p)$ for the row of word $p$, with bit $1$ meaning odd.
+Its \emph{side}, $P$ for an odd layer and $Q$ for an even layer, is independent
+of $t$. Indeed consecutive windows share one whole layer, and their other two
+layers have the same parity. For all words of the shared side the actual rows agree.
+
+Fix an orientation $w\in\{0,1\}^k$. In coordinate $i$ use the label
+\[
+ z_i(t,p)=
+ \begin{cases}
+ x_i(t,p) & \text{if }w_i=1,\\
+ 2a_i+1-x_i(t,p)& \text{if }w_i=0.
+ \end{cases}
+\]
+Thus $z_i$ is odd exactly when $p_i=w_i$. Choose a set $S$ of moving coordinates
+and fix one bit $b_i$ for each $i\notin S$. At time $t$, use nonnegative integer
+offsets $r=(r_1,\ldots,r_k)$. Call $r$ \emph{regular} at $t$ when
+$z_i(t,p)\ne t+r_i$ for every $i$ and $p$, even in fixed coordinates.
+A row passes the test if it meets every requirement
+\begin{equation}\label{eq:test}
+\begin{aligned}
+ i\notin S &\quad\Longrightarrow\quad p_i=b_i,\\
+ i\in S &\quad\Longrightarrow\quad
+       \big(p_i=w_i\ \Longleftrightarrow\ z_i(t,p)>t+r_i\big).
+\end{aligned}
+\end{equation}
+In an oriented moving coordinate we select even labels below the cut and
+odd labels above it. This is a special case of Davis's parity prescriptions
+on runs of consecutive labels \cite{davis}.
+
+\begin{lemma}\label{lem:winner}
+For regular offsets exactly one row passes. Call it the winner and call
+its side the answer. If the same offsets are regular at two consecutive
+times, the answers agree.
+\end{lemma}
+\begin{proof}
+Map each row to the word recording which requirements it meets. For any two
+rows choose a coordinate with consecutive labels. There the bits differ,
+and the two labels are on the same side of the integer cut by regularity.
+Exactly one of the two meets the requirement, also when the coordinate is fixed.
+The map is injective, hence bijective. In particular there is one all-ones word.
+
+Between consecutive times the cuts advance by one. For a shared row no
+comparison can change because the label equals neither cut. Thus either a
+shared winner persists or both winners have the other side.
+\end{proof}
+
+Put
+\[
+                  E=2^k,\qquad M=2E+1.
+\]
+At any one time each coordinate excludes at most $E$ offsets. In any $M$
+consecutive nonnegative integers we can therefore choose, independently
+for every coordinate, an offset regular at two specified times. At a fixed
+time regularity is preserved on combining coordinates of regular tuples.
+Replacing any moving requirements by the corresponding fixed bits of a
+winner preserves that winner.
+
+\sect{When all smaller tests are constant}
+
+A rectangle consists of an integer time interval $[u,v]\subseteq[1,m]$
+and the offset cube $[L,U]^k$ of integers, with $0\le L$ and $U-L\ge M$.
+Its interior for our purposes has the same time interval and offsets in
+$[L+M,U-M]^k$. Only regular tuples are used.
+
+Fix $w,S,b$. A rectangle is \emph{mixed} for this test if both answers
+occur in it. A proper restriction fixes at least one additional bit and
+retains all previously fixed bits. Assume throughout this section that
+the rectangle is mixed and that every proper restriction has a constant
+answer on the entire rectangle. The different restrictions may have
+different constants.
+
+\begin{lemma}\label{lem:axis}
+There are two words $p,q$ such that the winner always has word $p$ on
+side $P$ and $q$ on side $Q$. At every time admitting both answers there
+is a coordinate in which these two rows have consecutive labels. There is
+just one such coordinate, and it is the same at every such time.
+\end{lemma}
+\begin{proof}
+If two winners of opposite sides agreed in a moving bit, fixing it would
+preserve both, a contradiction. Thus all opposite-side winners differ in
+every moving bit and agree in the fixed bits. Since the alphabet is binary
+and both answers occur, $p$ and $q$ are determined. In particular $S$ is
+nonempty.
+
+Call a time \emph{flexible} if it admits both answers. Some time is flexible,
+since otherwise common regular offsets and Lemma~\ref{lem:winner} would
+propagate the same answer across the whole time interval. At a flexible
+time the rows $p,q$ have consecutive labels in some coordinate $i$, necessarily
+moving. Take tuples selecting $p$ and $q$ and replace only the $i$-offset of
+the first by that of the second. This excludes $p$, as the two labels are
+on the same side of the new cut and have opposite parity. Thus $q$ wins.
+We have a switch from $p$ to $q$ in which only offset $i$ changes.
+
+Now fix $j\in S\setminus\{i\}$. We claim that the restriction
+\begin{equation}\label{eq:forced}
+                    i=q_i,\qquad j=p_j
+\end{equation}
+has constant answer $P$, where equality denotes fixing the indicated bit.
+Indeed, first impose $j=p_j$ on both tests of the switch. At the first tuple
+$p$ still wins. At the second tuple the answer must also be $P$, by constancy
+under this restriction. The word $p$ still fails in coordinate $i$, so a
+different winner has entered. This new row meets every unchanged requirement
+and must have failed the old cut at $i$, by uniqueness. All rows newly
+accepted at a cut moved in a given direction have the same bit there.
+Increasing the cut admits only oriented even labels, decreasing it only
+oriented odd labels. Since $q$ entered in the original switch, this bit is
+$q_i$. Fixing it preserves the new winner and proves the claim.
+
+If $j$ served the pair at any flexible time, we could switch there from
+$q$ to $p$ using only $j$. The same argument with the two words and the
+two coordinates interchanged gives answer $Q$ for \eqref{eq:forced}.
+This contradicts constancy for that restriction.
+\end{proof}
+
+\begin{lemma}[Persistence]\label{lem:pers}
+For some $i\in S$ and some answer $H$, the following holds. If $H$ is
+attained in the interior at time $t$ and offsets $r$, it is also attained
+at every regular tuple $r'$ in the rectangle at time $t'\ge t$ with
+$r'_i\ge r_i$.
+\end{lemma}
+\begin{proof}
+Take $i$ from Lemma~\ref{lem:axis}. Let $H$ be the side whose winning word
+has bit different from $w_i$, so its oriented label is even.
+At a flexible time $v$, put
+\[
+               h_v=\tfrac12\big(z_i(v,p)+z_i(v,q)\big).
+\]
+The two labels are consecutive and one of the two words must win.
+Therefore the answer is $H$ precisely when $r'_i>h_v-v$.
+At consecutive flexible times one of the two rows is shared. Its two
+partners, one in each window, are both adjacent to it in coordinate $i$.
+Thus $|h_{v+1}-h_v|\le 1$ and $h_v-v$ cannot increase on a run of flexible
+times.
+
+Set $s=r_i$. Starting at $t$, maintain the assertion that either the time
+is constantly $H$ or it is flexible with $h_v-v<s$. We have just checked
+the transition between flexible times. From a constant $H$ time use a
+tuple regular at both times with offsets in $[L,L+M-1]$. It carries $H$
+to the next time at an $i$-offset at most $s$. From a flexible time to
+a constant one, use common regular offsets in $[s,s+M-1]$ to carry $H$
+forward. Both choices are available because the initial tuple was interior.
+Lemma~\ref{lem:winner} justifies both transfers. Induction gives the assertion
+and the conclusion, including $t'=t$.
+\end{proof}
+
+\sect{Counting changes}
+
+Order rectangles by requiring the last time of each to be at most the first
+time of the next, and its upper offset to be strictly below the next lower
+offset. Both conditions are inherited by subsequences.
+
+\begin{lemma}\label{lem:count}
+For a fixed test with $s$ moving coordinates, any ordered list of mixed
+rectangles has length at most $B_s$, where
+\begin{equation}\label{eq:count}
+ B_0=0,\qquad B_s=3+4\sum_{j=0}^{s-1}\binom{s}{j}2^{s-j}B_j
+ \quad(s\ge1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+With every bit fixed the winner has a fixed word. For the inductive step
+group successive rectangles in fours, ignoring up to three at the end.
+Enclose each group by taking its full time span and the offset range from
+the first lower offset to the fourth upper one. The enclosing rectangles
+are ordered. The second and third members of each group are interior to
+their enclosure, because of the widths of the first and fourth members.
+
+If every proper restriction were constant on an enclosure, choose an occurrence
+of the answer $H$ of Lemma~\ref{lem:pers} in the second member and an occurrence
+of the other answer in the third. This violates persistence. Thus each enclosure
+is mixed for some proper restriction. There are $\binom{s}{j}2^{s-j}$
+restrictions leaving $j$ coordinates moving, and each is mixed on at most
+$B_j$ of the enclosures by induction. Counting the four members per group
+and the remainder proves \eqref{eq:count}.
+\end{proof}
+
+For later use, $B_s\le 16^s s!$. Indeed after dividing by $16^s s!$
+and using the inductive bounds, the right-hand side for $s\ge1$ is at most
+\[
+       \frac3{16}+4\sum_{h\ge1}\frac{1}{8^h h!}
+              \le\frac3{16}+\frac47<1.
+\]
+A coarser version used in the formalization counts at most $4^k$ possible
+pairs of a moving set and a full word of prescribed bits at each step.
+It uses $\widehat B_0=0$ and
+$\widehat B_{s+1}=4\cdot4^k\widehat B_s+3$. This also works if restrictions
+are allowed to change the previously fixed bits, as constancy for that
+larger family implies all the constancies used above.
+
+\sect{From the boundary to the middle}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take $N=2^k B_k+1$, $T=2MN$ and $C_k=T+M$. Suppose for a contradiction
+that every $a_i\ge m+C_k$. Define the depth of an original label $x$ by
+\[
+ d_i(x)=\begin{cases}
+ x & \text{if }x\text{ is odd},\\
+ 2a_i+1-x & \text{if }x\text{ is even}.
+ \end{cases}
+\]
+Each endpoint has depth one. When $p_i=w_i$, the depth is the oriented
+label $z_i(t,p)$, and otherwise it is $2a_i+1-z_i(t,p)$.
+
+Use tests with all coordinates moving. Two observations relate the winner
+to depth.
+\begin{enumerate}
+\item If $t+r_i\le a_i$ for every $i$, the winner has all depths strictly
+greater than the respective $t+r_i$. Indeed the matching bits select
+$z_i>t+r_i$, whereas a mismatching bit selects $z_i<t+r_i$ and has
+depth $2a_i+1-z_i>t+r_i$.
+\item If a row of word $p$ has all depths greater than $t+l$, then choosing
+$w=p$ makes that row win for all regular offsets with $r_i\le l$.
+\end{enumerate}
+
+In window $m$ fix any orientation and choose regular offsets in $[T,T+M-1]$.
+By the first observation some row has all depths above $m+T$. Reverse the
+order of the $2m$ layers if necessary to place this row on side $P$.
+This leaves the central window unchanged as a set and interchanges the two
+sides. Read the windows from this end.
+
+For $0\le l\le T$ let $\calD(t,l)$ mean that some row on side $P$ in
+window $t$ has every depth greater than $t+l$. This fails at $t=1$, by
+the boundary condition, and holds at $t=m$. These two facts already
+contradict each other if $m=1$. For $m>1$ write $f(l)$ for the first
+such time. It is nondecreasing in $l$ and at least two.
+Moreover,
+\begin{equation}\label{eq:step}
+      f(l)+1\le f(l+M)\qquad(0\le l\le T-M).
+\end{equation}
+Indeed set $v=f(l+M)$, orient by the word of a witnessing row, and take
+offsets in $[l,l+M-1]$ regular at both $v-1$ and $v$. By the second
+observation the answer is $P$ at $v$. It is therefore $P$ at $v-1$.
+The first observation applies there, showing $\calD(v-1,l)$.
+This proves \eqref{eq:step} without requiring depth to be monotone in time.
+
+For $0\le j<N$ put $L_j=2Mj$, $U_j=L_j+M$. Use the rectangles
+\[
+       [\,f(L_j)-1,\,f(U_j)\,]\ \times\ [L_j,U_j]^k .
+\]
+They are ordered by \eqref{eq:step} since $L_{j+1}=U_j+M$.
+For each rectangle choose the orientation of a witnessing word at its
+last time for level $U_j$. At the last time the second observation gives
+answer $P$ for every regular tuple. At the first time the first observation
+forces answer $Q$, because $\calD(f(L_j)-1,L_j)$ fails. Regular tuples
+exist at both ends. Each rectangle is therefore mixed for its chosen
+orientation. For each of the $2^k$ orientations Lemma~\ref{lem:count}
+permits at most $B_k$ such rectangles. This contradicts the choice of $N$.
+The estimate for $C_k$ follows from $M=2^{k+1}+1$ and $B_k\le16^k k!$.
+\end{proof}
+
+\begin{cor}\label{cor:many}
+Suppose an input box $B(m_1,\ldots,m_b)$ with $1\le b\le k$ produces
+$2^{k-b}$ output rows per input point in $B(a_1,\ldots,a_k)$.
+All copies of boundary inputs must be on the boundary. For distinct copies
+of the same input and for any two copies of distinct related inputs, the
+outputs must differ by one somewhere. Then
+\[
+                      \min_i a_i\le \min_j m_j+C_k .
+\]
+\end{cor}
+\begin{proof}
+Apply the restriction in the last section of \cite{davis}.
+Vary an input coordinate of smallest half-length and in each other
+coordinate retain two adjacent labels. This gives $2^{b-1}2^{k-b}=2^{k-1}$
+rows per layer. Distinct indices within a layer or in adjacent layers
+satisfy the pair condition, and both end layers satisfy the boundary
+condition. Apply Theorem~\ref{thm:main}.
+\end{proof}
+
+The corollary requires a rule defined on the entire input box.
+A construction acting on just one skeleton may have no such strip.
+
+\sect{The second smallest side}\label{sec:second}
+
+Seijo \cite[Theorem~2]{seijo} showed that the second shortest half-length
+is at most $2m+O_k(\sqrt m)$ when the shortest is greater than $m$. We
+remove the dependence of the error on $m$. As with the first side, we allow
+unequal layer sizes provided every window has exactly $2^k$ rows.
+
+\begin{theorem}\label{thm:second}
+Suppose $k\ge2$ and $m<a_1\le a_2\le\cdots\le a_k$. Every strip satisfies
+\[
+                  a_2\le 2m+D_k,\qquad D_k=\exp(O(k\log(k+1))).
+\]
+\end{theorem}
+
+The coefficient $2$ is attained by Zhu's two-output construction. For larger
+$k$ duplicate every row with an independent additional bit in each new
+coordinate, assigning labels $1,2$ in a path of half-length at least $2m$.
+The strict gain hypothesis is essential. For example the two rows
+$(s,1),(s,2)$ in layer $s$ give half-lengths $m,a_2$ for every $a_2\ge m$.
+
+\subsection{Two matches and two signs}
+
+Use only odd times $s$ in $[1,m]$. Test coordinates $J=\{2,\ldots,k\}$
+as in \eqref{eq:test}, now with cuts $2s+r_i$. Retain one fixed
+orientation on $J$. As before, require regularity there even at fixed bits.
+Leave coordinate $1$ free. There are exactly two matches, one for each
+first bit, by Lemma~\ref{lem:winner} applied with that bit fixed.
+They must be adjacent in coordinate $1$, since they meet identical
+requirements elsewhere. For a label $x$ in this coordinate write $d(x)$
+for its depth. Consecutive labels have depths summing to $2a_1$ or $2a_1+2$.
+
+The \emph{type} is the pair of sides of the two matches in order of first
+bit. A type is \emph{split} if it contains both $P$ and $Q$. For split
+type use $P,Q$ to denote the two respective matches as well as their sides.
+Use the following rules to record signs.
+\[
+       +\quad\text{if } d(P_1)>s,\qquad
+       -\quad\text{if } d(Q_1)\ge 2a_1-s .
+\]
+At least one occurs by the depth sum. When the type is constant and split,
+orient coordinate $1$ so that $P$ has odd label $y(P)=d(P_1)$ and $Q$ has
+even label $y(Q)=2a_1+1-d(Q_1)$. Then $+$ means $y(P)\ge s+2$, and $-$
+means $y(Q)\le s+1$. A minus witness at $s$ and a plus witness at $s+2$
+are in consecutive layers $s+1,s+2$, yet their first labels differ by at
+least three. They must be adjacent in another coordinate.
+
+Put $W=8M+32$, where $M=2^{k+1}+1$ as before. Consider rectangles with
+at least two odd times, say $[u,v]$ on the odd time grid, and offset cubes
+$[L,U]^J$ with $U-L\ge W$. Order them as in Lemma~\ref{lem:count}.
+Call a rectangle \emph{rich} for a test if its type varies, or if its type
+is constantly split and both signs occur somewhere on it. Occurrences may
+use different times and different regular tuples.
+
+\begin{lemma}\label{lem:rich}
+For a fixed test with $d$ moving coordinates in $J$, any ordered list of
+rich rectangles has length at most $R_d$, where
+\[
+ R_0=2,\qquad
+ R_d=4+5\left(2B_d+\sum_{j=0}^{d-1}\binom dj 2^{d-j}R_j\right)
+ \quad(d\ge1).
+\]
+\end{lemma}
+
+\begin{proof}
+At most $2B_d$ rectangles of any ordered list have varying type.
+For each first bit return to the original tests on \emph{all} times in
+$[u,v]$, using the offset interval $[L+u,U+v]$ in every coordinate.
+These rectangles are still ordered. The original offset $s+r_i$ at time
+$s$ realizes the desired cut $2s+r_i$ in $J$. A regular dummy offset
+for the fixed first bit always exists. Thus a change of type yields a
+mixed rectangle for at least one of the two first bits. Apply
+Lemma~\ref{lem:count}.
+
+When $d=0$ the type is constant. For split type a minus at one odd time
+forbids a plus at the next, by the first-label gap and identical bits
+in $J$. A minus therefore precludes all later pluses. Three ordered rich
+rectangles are impossible because the middle one has positive time length.
+
+For $d\ge1$ take consecutive groups of five rich rectangles, ignoring a
+remainder of at most four. Enclose each group as in Lemma~\ref{lem:count}.
+Suppose some enclosure has constant type and no proper restriction is
+rich on it. Its type must be split, and every proper restriction on it has
+constant type, with just one sign throughout if that type is split.
+The second and fourth rectangles each have both signs. Their offsets are
+at least $W$ from the ends $L,U$ of the enclosure. Their times are strictly
+separated, and every offset in the fourth exceeds every offset in the
+second by more than $W$.
+
+\medskip
+\noindent\emph{One coordinate of change.}
+Write $b,b'$ for the first bits of $P,Q$ respectively. Any plus witness
+and any minus witness have different bits in every moving coordinate.
+Indeed, fixing a common bit would preserve the two witnesses. Since they
+have different first bits and the restricted type is constant, the
+restriction would have that same split type and both signs. Thus all
+plus witnesses have a single word $p$ and all minus witnesses have a
+single word $q$. These are complementary in the moving coordinates.
+This statement concerns the rows witnessing signs. The other matched row
+need not have a specified word.
+
+Call $i$ active if at some plus occurrence changing only its $i$-offset
+to another regular value in the enclosure excludes $p$, and at some minus
+occurrence such a change excludes $q$. We show there is exactly one active
+coordinate.
+
+Take a minus in the second rectangle and a later plus in the fourth.
+Starting from this minus take the first strictly later odd time with a
+plus at offsets in $[L+W,U-W]^J$. The preceding odd time has a minus in
+this same range, either by the starting choice or because every tuple has
+a sign. Write $s,s+2$ for the two times and $r,r'$ for the offsets of
+these minus and plus witnesses. Their labels must be adjacent in a moving
+coordinate $i$ by the first-label gap. If the oriented $i$-label of $p$
+is odd, then
+\[
+           z_i(s+2,p)\le 2s+r_i,\qquad z_i(s,q)\ge 2(s+2)+r'_i .
+\]
+A regular offset near $U$ excludes $p$ and one near $L$ excludes $q$.
+If the oriented label of $p$ is even, both inequalities reverse, and we
+use offsets near $L$ and $U$ respectively. In both cases the end bands
+of $M$ offsets suffice, since $W>M+4$.
+
+For active $i$ the restrictions $i=p_i$ and $i=q_i$ both have the parent's
+split type. Indeed, in a change excluding $p$ the replacement winner with
+first bit $b$ is on $P$. It must differ from $p$ in bit $i$, because their
+first bits agree and the other requirements are unchanged. These two
+occurrences force side $P$ for $b$ on both restrictions. The change
+excluding $q$ similarly forces side $Q$ for $b'$ on both. Thus the
+restriction $i=p_i$ has plus alone, and $i=q_i$ has minus alone.
+
+If $i,j$ are distinct active coordinates, impose $j=p_j$ on a plus
+occurrence and its $i$-change excluding $p$. The first $b$-winner is
+still $p$ and the second is a plus witness with bit $q_i$. Fix $i=q_i$
+too. We have a plus witness for the double restriction. Starting from
+the $j$-change excluding $q$ and imposing $i=q_i$ first gives a minus
+witness for the same double restriction. As before, it must be split.
+This contradicts the hypothesis on proper restrictions.
+
+\medskip
+\noindent\emph{Four rows and a bound on motion.}
+Fix the unique active $i$, one time $s$ and regular offsets outside $i$
+in $J$, called the exterior tuple. Fixing $i=p_i$ gives rows $A$ on $P$
+and $C$ on $Q$. Fixing $i=q_i$ gives $B$ on $P$ and $D$ on $Q$.
+These four rows form a full clique on projection to coordinates $1,i$,
+as the other requirements are identical. The signs give
+\[
+ y(A)\ge s+2,\qquad y(C)\ge s+3,\qquad y(B)\le s,\qquad y(D)\le s+1 .
+\]
+The pairs $A,B$ and $C,D$ must each be adjacent in coordinate $i$ because
+their respective first bits agree. The same holds for $B,C$ by the gap
+of three. Thus, writing $z$ for the oriented label in $i$,
+\begin{equation}\label{eq:three}
+                          |z(A)-z(D)|\le 3 .
+\end{equation}
+For times $s,s+2$, take the same \emph{absolute} regular cuts outside $i$.
+This is possible as the ranges overlap in at least $W-4$ integers and
+at most $2E$ are excluded per coordinate. Row $D$ at $s$ and row $A$ at
+$s+2$ must be adjacent in $i$ by the first-label gap.
+
+Exactly one of $A,D$ has even oriented $i$-label. Call its sign $H$ and
+its label $\ell$, and call the other sign $K$ with label $h$. The identities
+of the signs are independent of time and exterior tuple. At a regular
+$i$-offset, $H$ occurs exactly when $\ell<2s+r_i$. Indeed, passing this
+test preserves the row. Conversely an occurrence of $H$ must have its
+prescribed bit in $i$, so fixing that bit recovers the row in question.
+Likewise $K$ occurs exactly when $h>2s+r_i$.
+
+At common absolute exterior cuts,
+\begin{equation}\label{eq:four}
+                         \ell(s+2)\le \ell(s)+4 .
+\end{equation}
+If $A$ is even in $i$, the new $A$ is within one of the old $D$, which
+is within three of the old $A$. If $D$ is even in $i$, the new $D$ is
+within three of the new $A$, which is within one of the old $D$.
+
+\medskip
+\noindent\emph{Uniformity in the exterior tuple.}
+Suppose that at some exterior tuple
+\begin{equation}\label{eq:uniform}
+                \ell<2s+c,\qquad L+W\le c\le U-W .
+\end{equation}
+We claim the same bound holds for all exterior tuples at this time.
+Sign $H$ occurs somewhere by using a large regular $i$-offset. Wherever
+$H$ is attainable, its row has the same word and thus the same label
+$\ell$ at this time. If $K$ never occurs the claim follows.
+
+When both signs occur at this time, some single exterior tuple permits both,
+possibly at different $i$-offsets. Otherwise each exterior tuple gives just
+one sign for all regular $i$-offsets. Regular exterior tuples form a product.
+Change one coordinate at a time between tuples giving opposite signs, keeping
+one common regular $i$-offset. At a change of sign, the old sign-bearing
+row is excluded, and in the reverse direction the other one is excluded.
+This gives a second active coordinate, a contradiction.
+
+At the common exterior tuple, \eqref{eq:three} gives $h\le\ell+3$. Every
+occurrence of $K$ uses the same word, so this $h$ is the same wherever
+$K$ is attainable. A tuple not permitting $H$ would have to give $K$
+even at a regular offset in $[U-M+1,U]$, impossible since
+$h<2s+c+3$. This proves the uniformity claim.
+
+Take an occurrence of $H$ in the second rectangle and let $c$ be its
+$i$-offset. The uniform bound \eqref{eq:uniform} propagates to every later
+time by using common absolute exterior cuts in \eqref{eq:four} and then
+applying uniformity again. But in the fourth rectangle every $i$-offset is
+greater than $c+W$. Since $h\le\ell+3$ at each exterior tuple, $K$ is
+impossible there. This contradicts richness.
+
+Each enclosure therefore has varying type or is rich for some proper
+restriction. Count the first possibility by $2B_d$ and the second by
+induction over the $\binom dj2^{d-j}$ restrictions with $j<d$ moving
+coordinates. Multiplying by five and restoring the remainder proves the
+lemma.
+\end{proof}
+
+We have $R_d\le4\cdot64^d d!$. In the inductive step divide the recurrence
+by $4\cdot64^d d!$. The remainder and the $B_d$ term contribute at most
+$1/64+(5/2)4^{-d}$ together, and the sum contributes at most
+$5\sum_{h\ge1}32^{-h}=5/31$. The total is less than one for $d\ge1$.
+
+\subsection{Crossing with one free coordinate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:second}]
+Put $N=2^{k-1}R_{k-1}+1$, $T=2WN$ and $D_k=T+4W$. Suppose $a_i\ge 2m+D_k$
+for every $i\in J$. For odd $s$, let $\calD_1(s,l)$ mean that some row
+of layer $s$ has depths
+\[
+               d_1>s,\qquad d_i>2s+l\quad (i\in J).
+\]
+At $s=1$ this is impossible for $l\ge0$.
+
+First, for $1\le s<s+2\le m+1$ on this odd grid and $0\le l\le T$,
+\begin{equation}\label{eq:fourstep}
+                \calD_1(s+2,l+W)\ \Longrightarrow\ \calD_1(s,l).
+\end{equation}
+Orient $J$ by a witnessing word and take common absolute cuts there in
+$[2s+l,2s+l+W-1]$ regular in windows $s,s+1,s+2$. At most $3E$ choices
+per coordinate are excluded. The witness is a match, so at most one match
+lies in layer $s+1$. If none lies there, both matches of window $s$ lie
+in layer $s$ and at least one has first depth at least $a_1>s$.
+If one lies there, it is adjacent in coordinate $1$ to the witness and to
+the unique match in layer $s$. These last two have first labels of the same
+parity differing by at most two. Their first depths therefore differ by
+at most two. In either case we obtain a match in $s$ with first depth
+above $s$. All matches have depths in $J$ greater than the respective
+cuts, since those cuts do not exceed $a_i$. This proves \eqref{eq:fourstep}.
+
+For the start we use Seijo's central-window argument
+\cite[Lemma~4]{seijo}. Take common regular cuts in $J$ in
+$[2m+T+2W,2m+T+3W-1]$, with arbitrary orientations, for window $m$ if
+$m$ is odd and windows $m-1,m,m+1$ if $m$ is even. Again $3E$ exclusions
+are harmless. In the odd case at least one match has first depth at least
+$a_1>m$. Reverse if necessary to put it in layer $m$.
+
+For even $m$, ask for first depth above $t$ in odd layer $t$ or above
+$2m+1-t$ in even layer $t$. A split pair in window $m-1$ or $m+1$
+meets one of these requirements, since the thresholds sum to $2m$
+and the depths sum to at least $2m+2$. If both matches of either window
+are in one layer and neither meets its requirement, they must be in
+the central layer of that window, meaning layer $m$ or $m+1$.
+Indeed the outer layers have threshold $m-1$. Failure in both windows
+would give four matches in window $m$, which is impossible.
+
+Reversing if needed, this gives $\calD_1(s,T+W)$ at odd $s\le m+1$,
+because the other depths exceed $2m+T+2W-1$. If $s=m+1$, apply
+\eqref{eq:fourstep} once. We obtain $\calD_1(s,T)$ at some odd $s\le m$,
+already a contradiction for $m=1,2$.
+
+For $0\le l\le T$ let $f(l)$ be the first odd time at most $m$ with
+$\calD_1(s,l)$. It is nondecreasing, is at least three, and satisfies
+$f(l)+2\le f(l+W)$ when $l+W\le T$, by \eqref{eq:fourstep}. For each
+$j=0,\ldots,N-1$ put $L=2Wj$, $U=L+W$ and take the rectangle
+\[
+               [f(L)-2,f(U)]\ \times\ [L,U]^J
+\]
+on the odd grid. These rectangles are ordered. Orient $J$ by a witnessing
+word at $f(U)$ and use all coordinates of $J$ as moving coordinates.
+At the last time there is a $P$ match with $d_1>s$. At the first time
+there is none, since all matched depths in $J$ exceed $2s+L$.
+A constant nonsplit type is impossible. Two $P$ matches would always
+give one with $d_1\ge a_1>s$, while two $Q$ matches would give none.
+Thus either the type varies or it is split with both signs occurring.
+Every rectangle is rich for one of $2^{k-1}$ orientations, contradicting
+Lemma~\ref{lem:rich} and the choice of $N$.
+\end{proof}
+
+\sect{A colouring version}\label{sec:colour}
+
+The argument also applies when the labels are absent. Put $q=2^{k-1}$
+and form a graph $G_{k,m}$ from a cycle of length $2m+1$ by keeping one
+vertex $o$ and replacing every other vertex by a clique of order $q$.
+Join neighbouring parts completely. The $2m$ cliques in path order are
+again called layers. For $m=1$ the graph is $K_{2^k+1}$.
+
+\begin{theorem}\label{thm:graph}
+For positive integers $k,m$, let $g_k(m)$ be the largest, over edge colourings of $G_{k,m}$ with $k$
+colours, of the length of the shortest monochromatic odd cycle, with
+infinite length if none exists. Then
+\[
+              2m+1\le g_k(m)\le 2m+\exp(O(k\log(k+1))).
+\]
+\end{theorem}
+
+\begin{proof}
+Colour the edges between neighbouring parts with colour one. Inside each
+clique use distinct $(k-1)$-bit words and colour by a differing bit, using
+the remaining colours. These latter graphs are bipartite. An odd closed
+walk in the first colour projects to an odd closed walk on the cycle,
+and the cycle itself lifts. This proves the lower bound.
+
+Use $E,M,B_k$ as above. Now put
+\[
+        N=E(2^k B_k+1),\qquad T=2MN,\qquad a=m+T+M .
+\]
+Suppose there is no monochromatic odd cycle of length at most $2a+1$.
+Let $\delta_i(v)$ be the distance in colour $i$ from $o$ to $v$, infinite
+if disconnected, and $h_i(v)=\min(\delta_i(v),a)$. On a colour-$i$ edge
+the capped distances differ by at most one. Two equal distances below $a$
+are impossible, since the two paths back to $o$ and the edge would give
+an odd closed walk of length at most $2a-1$, containing an odd cycle.
+
+Partition times $1,\ldots,m$ into at most $E$ consecutive nonempty blocks
+of length at most $\lceil m/E\rceil$. In one block, take the union of its
+windows. It has at most
+\[
+            (\lceil m/E\rceil+1)q\le m/2+E<2a+1
+\]
+vertices. Each colour on this union is bipartite. Choose its two vertex
+bits on each component, so endpoints of every edge of that colour have
+opposite bits. In coordinate $i$ give $v$ the one of the two labels
+\[
+                       h_i(v),\quad 2a+1-h_i(v)
+\]
+of the chosen parity. These labels are consecutive on a colour-$i$ edge.
+Indeed, if the capped distances differ by one, the two endpoints use
+the same choice of reflection, and at equal capped distances both values
+are $a$ and the labels are $a,a+1$.
+
+This gives the required pairs within each block. Although the chosen bits
+can change from block to block, the depths cannot. The depth equals $h_i$
+when $h_i$ is odd and $2a+1-h_i$ when it is even. Consequently a neighbour
+of $o$ has a coordinate of depth one. For any two consecutive windows,
+we can also label their union separately by this rule, since it has
+$3q<2a+1$ vertices. Its depths agree with the block depths.
+
+Apply the middle-window argument above and, if necessary, reverse the
+layers and take the blocks in the new direction. Define $\calD$ and $f$
+using these intrinsic depths. The same proof of \eqref{eq:step} works,
+using the local labelling on the two windows in that step. For $m=1$
+the middle window already contradicts the boundary condition, as before. For $m>1$ this gives
+$N$ ordered rectangles. At most $E-1$ of their time intervals
+cross block boundaries, since two intervals cannot both contain the same
+two consecutive times. Each remaining rectangle is mixed for some orientation
+in its block's single labelling, by the two depth observations. The proofs
+through Lemma~\ref{lem:count} use only the pair condition and shared layers
+on that block. Hence there are at most $E2^kB_k$ remaining rectangles,
+whereas $N-(E-1)>E2^kB_k$. This proves the upper bound.
+\end{proof}
+
+Thus the coefficient of $m$ is sharp for every fixed $k$, without
+requiring any homomorphism description of the colour classes. At $m=1$
+the bound in $k$ is much weaker than the quadratic bound of Davis
+\cite{quadratic}. It does not improve the known order estimates in the
+complete-graph problem.
+
+
+The same reasoning controls the two shortest lengths in distinct colours.
+Use odd girth $+\infty$ for a bipartite colour class.
+
+\begin{cor}\label{cor:colours}
+For $k\ge2$, if every colour on $G_{k,m}$ has odd girth greater than
+$2m+1$, then at least two colours have odd girth at most
+$4m+\exp(O(k\log(k+1)))$. The coefficient $4$ is sharp.
+\end{cor}
+
+\begin{proof}
+Let $W,R_d$ be as in Section~\ref{sec:second}. Set
+\[
+  N'=E(2^{k-1}R_{k-1}+1),\qquad T'=2WN',\qquad a'=2m+T'+4W.
+\]
+If at most one colour has odd girth at most $2a'-1$, name that colour
+$1$, with any choice if there is none. Cap distances at $a_1=m+1$ in
+colour $1$ and at $a_i=a'$ in each other colour. Equal distances below
+the cap are impossible on an edge of that colour as they would give an
+odd cycle of length at most $2a_i-1$.
+
+If $m\le 4E$, the whole graph has $mE+1\le 2a'-1$ vertices. All colours
+other than $1$ are therefore bipartite. Choose their bipartition bits globally,
+and keep only vertices whose $(k-1)$-bit word equals the word of $o$.
+In each window each word occurs exactly twice, since three occurrences
+would give a triangle of colour $1$ and there are $2^k$ vertices. The counts
+retained in successive layers therefore alternate between $b$ and $2-b$.
+If $b$ is zero or two, one end layer gives a triangle of colour $1$ with $o$.
+Otherwise the retained vertices with $o$ give a cycle of colour $1$ of length
+$2m+1$. Either case is impossible.
+
+For $m>4E$ each block union in the preceding proof has fewer than $2m+1$
+vertices, as does the union of any three consecutive windows, of size $4q$.
+Use its distance labelling separately on these unions with the indicated
+coordinate caps. The middle start in Section~\ref{sec:second} and each
+transfer \eqref{eq:fourstep} use at most three consecutive windows.
+Their depth conclusions are intrinsic, independent of the local bits.
+Thus we obtain $N'$ ordered rectangles with the new $T'$.
+At most $E-1$ cross a block boundary. Each remaining rectangle is rich
+for some orientation in its block's labelling. The type-variation argument
+uses all intermediate times in that same block. Lemma~\ref{lem:rich}
+therefore allows at most $E2^{k-1}R_{k-1}$ such rectangles, a contradiction.
+
+Finally, use Zhu's rows $(s,2s),(s+2,2s-1)$ for $k=2$ and duplicate
+with new bits as after Theorem~\ref{thm:second} for larger $k$.
+With $o$ at zero, each edge can be given a colour in which its labels
+are cyclic neighbours. The two original colours have odd girths at least
+$2m+3$ and $4m+1$ for $m\ge2$, and the extra colours are bipartite.
+This proves sharpness of the coefficient.
+\end{proof}
+
+\sect{Verification and provenance}
+
+The accompanying Lean~4 proof starts with \texttt{GoodBox.Strip}, including
+the same-layer condition and $2^{k-1}$ rows per layer, and ends with \texttt{GoodBox.bounded\_gain}.
+It proves the uniform existence statement with explicit $C_k$ using
+$\widehat B_k$ in place of $B_k$. The sharper dependence on $k$, the extension to
+unequal layer sizes, Corollaries~\ref{cor:many} and~\ref{cor:colours},
+Theorems~\ref{thm:second} and~\ref{thm:graph} and the colouring application are written arguments. The Python examples test the window
+rule and particular constructions. No computation on examples is used in
+the proof.
+
+\smallskip
+\noindent\textbf{AI disclosure.}
+Juan Camilo Osorio-Oviedo set the research objective and publication
+conditions. OpenAI Codex selected the question, developed the proof,
+wrote the manuscript and code, and performed the verification. Separate
+AI agents examined auxiliary approaches and critically reviewed the
+arguments. No independent human proof check or peer review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{davis}
+C.~Davis,
+\davis{fixed-dimension}{\emph{A fixed number of new coordinates cannot give a fixed-factor expansion}},
+research note on short monochromatic odd cycles, December 2026,
+revision \texttt{3b89b5af}.
+
+\bibitem{four}
+C.~Davis,
+\davis{four-outputs}{\emph{Four outputs can gain four on the shortest half-length}},
+companion note, December 2026, revision \texttt{3b89b5af}.
+
+\bibitem{quadratic}
+C.~Davis,
+\href{https://itsdavis.com/solved-conjectures/results/erdos-609-short-odd-cycles/proof/}{\emph{A quadratic bound for a shortest monochromatic odd cycle}},
+research note and Lean formalization, December 2026.
+
+\bibitem{eg}
+P.~Erd\H{o}s and R.\,L.~Graham,
+\href{https://www.renyi.hu/~p_erdos/1975-23.pdf\#page=12}{\emph{On partition theorems for finite graphs}},
+in \emph{Infinite and Finite Sets}, Colloq. Math. Soc. J\'anos Bolyai~10,
+1975, question (iii), p.~526.
+
+\bibitem{seijo}
+D.~Seijo,
+\href{https://github.com/palmentropyc/erdos-609/blob/59d64df0a2f5138470524e5555a17e0c1e8aaae6/PROOF.md}{\emph{257 vertices, 8 colours and no monochromatic odd cycle shorter than 11;
+and a limit for constructions by expansions}},
+research note, December 2026, revision \texttt{59d64df0}.
+
+\bibitem{tomar}
+T.\,S.~Tomar,
+\href{https://hexagonmath.org/pdf/2612.04819v3\#page=28}{\emph{Higher-arity good-box expansions,
+strict right-monotonicity on circle and fraction graphs, and perturbed
+$P_0$-lattices for Shannon capacity}},
+Hexagon 2612.04819v3, December 2026, Definition~2.1, Section~7 and Section~10.
+
+\bibitem{zhu}
+D.\,G.~Zhu,
+\href{https://arxiv.org/abs/2402.10025v3}{\emph{An improved lower bound on the Shannon
+capacities of complements of odd cycles}},
+arXiv:2402.10025v3, 2025, Section~2.
+\end{thebibliography}
+\end{document}
